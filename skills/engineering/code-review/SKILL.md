@@ -55,6 +55,16 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
+The Standards axis also always carries the **coupling rule** below. Unlike the smells, a breach is a **hard violation**, and a repo standard does not override it. Check every capability the diff adds or changes:
+
+- **Usable on its own.** Each capability (read a page, parse a posting, update a record, render a file) can be run by itself, from one command or function, with no other step run first. Flag a capability that is only reachable through a larger flow: a read that also stages, stores or dispatches; a parse that needs a pipeline run; an update that needs a full re-import. → split it out and have the flow call it.
+- **Side effects are opt-in.** A command or function whose job is to read or compute does not write state (a store, a queue, a card, a file outside its output) by default. Flag a read that writes unless a flag says otherwise, and a default that skips work because of stored state (for example, a read that silently returns nothing because the item is already stored). → make the write a separate command or an explicit flag.
+- **One home per capability.** The same capability is not built twice in different modules or tools. Flag a diff that adds a second reader, parser, client or store writer for something that already has one. → call the existing one, or move it to a shared module both use.
+- **Talk through the interface.** A module uses another module only through its public command, function or documented data contract, never through its internals, private files or storage layout. Flag code that reads another tool's database, cache or temp files directly, or imports its private helpers. → use or add a public entry point.
+- **Defaults, not plumbing.** A tool finds its own config and data from documented defaults, overridable by flag or environment. Flag a capability that needs paths, venv locations or config flags passed in on every call.
+
+Report each breach with the rule name, the hunk, and the smallest change that removes the coupling.
+
 ### 4. Spawn both sub-agents in parallel
 
 Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
@@ -62,8 +72,8 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 **Standards sub-agent prompt** should include:
 
 - The full diff command and commit list.
-- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- The list of standards-source files you found in step 3, **plus the smell baseline and the coupling rule from step 3** pasted in full (the sub-agent has no other access to them).
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) every breach of the coupling rule, as a hard violation: name the rule and quote the hunk; and (c) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
 
 **Spec sub-agent prompt** should include:
 
