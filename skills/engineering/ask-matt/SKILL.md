@@ -7,6 +7,10 @@ description: Ask which skill or flow fits your situation. A router over the skil
 
 You don't remember every skill, so ask.
 
+## Your answer
+
+Route from the user's request as they wrote it: quote it, name the flow it takes, then invoke that flow's first skill with the Skill tool.
+
 Before stating what a skill does or recommending a step be skipped, read that skill's SKILL.md: the summaries here are for orientation only.
 
 A **flow** is a path through the skills. Most paths run along one **main flow**, and two **on-ramps** merge onto it. Everything else is standalone, or a vocabulary layer that runs underneath.
@@ -47,6 +51,8 @@ A starting situation that generates work, then merges onto the main flow.
   Triage is only for issues **you didn't create**: bug reports, incoming feature requests, anything that arrives raw. Tickets that `/to-tickets` produced are already agent-ready, so **don't triage them**.
 
 - **Something's broken** → **`/diagnosing-bugs`**. For the hard ones: the bug that resists a first glance, the intermittent flake, the regression that crept in between two known-good states. It refuses to theorise until it has a **tight feedback loop** (one command that already goes red on *this* bug), then fixes with a regression test. Once the fix is in, run **`/retro`** in the same session to ask what would have prevented the bug; where the real finding is that there's no good seam to lock it down, that's a job for **`/improve-codebase-architecture`**.
+
+- **Infrastructure or a cutover** → the main flow, plus **`/wizard`**. DNS, tunnels, hosting, CI runners, third-party accounts, and host moves start at **`/grill-with-docs`** like any idea; the repo change goes through **`/implement`**; every step only the human can take (a dashboard, a credential, the cutover itself) goes through **`/wizard`**.
 
 - **A huge, foggy effort: a greenfield project or a huge feature build, too big for one session** → **`/wayfinder`**, the most cognitively demanding flow here. When the way from here to the destination isn't visible yet, it charts a **shared map** of **decision tickets** on the issue tracker and resolves them one at a time, producing **decisions, not deliverables**, until the fog is pushed back and the way is clear. Where **`/grill-with-docs`** sharpens an idea you can hold in one session, wayfinder is for the idea you can't, and it's slower and denser, so save it for exactly that, never a well-scoped feature.
 
